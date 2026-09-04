@@ -1,0 +1,1372 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayGuard AI - Fraud Detection Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #172033;
+}
+
+/* HEADER */
+.header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e9f0;
+    padding: 18px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #111827;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+.logo h1 {
+    font-size: 21px;
+}
+
+.logo p {
+    color: #7b8494;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ecfdf3;
+    color: #087443;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #16a34a;
+    border-radius: 50%;
+}
+
+/* MAIN */
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 32px;
+}
+
+.hero {
+    margin-bottom: 28px;
+}
+
+.hero h2 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.hero p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+/* STAT CARDS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 3px 12px rgba(20, 30, 50, 0.04);
+}
+
+.stat-title {
+    font-size: 12px;
+    color: #7a8392;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 9px;
+}
+
+.stat-small {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #8a93a1;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+/* CARDS */
+.card {
+    background: white;
+    border: 1px solid #e5e9f0;
+    border-radius: 17px;
+    padding: 24px;
+    box-shadow: 0 3px 15px rgba(20, 30, 50, 0.04);
+}
+
+.card-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.card-subtitle {
+    color: #89919e;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+/* FORM */
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #596273;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    border: 1px solid #dce2ea;
+    border-radius: 9px;
+    padding: 11px 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    outline: none;
+    background: white;
+}
+
+input:focus, select:focus {
+    border-color: #6366f1;
+}
+
+.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+button {
+    width: 100%;
+    border: none;
+    background: #111827;
+    color: white;
+    padding: 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 3px;
+}
+
+button:hover {
+    background: #263044;
+}
+
+.secondary {
+    background: #eef1f6;
+    color: #283143;
+    margin-top: 9px;
+}
+
+.secondary:hover {
+    background: #e2e6ed;
+}
+
+/* RESULT */
+.result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.risk-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.low {
+    background: #eaf8ef;
+    color: #087443;
+}
+
+.medium {
+    background: #fff7df;
+    color: #946200;
+}
+
+.high {
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.score-area {
+    text-align: center;
+    margin: 18px 0;
+}
+
+.score-circle {
+    width: 155px;
+    height: 155px;
+    border-radius: 50%;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(#111827 0deg, #111827 94deg, #edf0f4 94deg);
+    position: relative;
+}
+
+.score-circle::after {
+    content: "";
+    position: absolute;
+    width: 123px;
+    height: 123px;
+    border-radius: 50%;
+    background: white;
+}
+
+.score-number {
+    position: relative;
+    z-index: 2;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.score-label {
+    position: absolute;
+    z-index: 2;
+    margin-top: 52px;
+    font-size: 11px;
+    color: #8a93a1;
+}
+
+.probability {
+    text-align: center;
+    margin-top: 10px;
+    color: #687181;
+    font-size: 13px;
+}
+
+.explanation {
+    background: #f7f8fb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 18px;
+}
+
+.explanation h4 {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.reason {
+    background: white;
+    border: 1px solid #e5e9f0;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 12px;
+}
+
+/* ALERT */
+.alert {
+    display: none;
+    background: #fff3f3;
+    border: 1px solid #ffcaca;
+    border-left: 5px solid #dc2626;
+    border-radius: 13px;
+    padding: 17px;
+    margin-bottom: 22px;
+}
+
+.alert.show {
+    display: block;
+}
+
+.alert h3 {
+    color: #b91c1c;
+    margin-bottom: 7px;
+    font-size: 16px;
+}
+
+.alert p {
+    color: #6b3434;
+    font-size: 13px;
+}
+
+/* ANALYTICS */
+.analytics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.bar-row {
+    margin-bottom: 17px;
+}
+
+.bar-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.bar-bg {
+    width: 100%;
+    height: 12px;
+    background: #edf0f4;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.bar-low {
+    background: #22c55e;
+}
+
+.bar-medium {
+    background: #f59e0b;
+}
+
+.bar-high {
+    background: #ef4444;
+}
+
+/* SUMMARY */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.summary-box {
+    border: 1px solid #e6eaf0;
+    border-radius: 11px;
+    padding: 15px;
+}
+
+.summary-box strong {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 4px;
+}
+
+.summary-box span {
+    font-size: 11px;
+    color: #7e8795;
+}
+
+/* TABLE */
+.history-card {
+    margin-bottom: 30px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th {
+    text-align: left;
+    background: #f7f8fa;
+    color: #707987;
+    font-size: 11px;
+    text-transform: uppercase;
+    padding: 12px;
+}
+
+td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    color: #929aa7;
+    padding: 35px;
+}
+
+/* FOOTER */
+.footer {
+    text-align: center;
+    color: #929aa7;
+    font-size: 11px;
+    padding: 5px 0 25px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 750px) {
+    .container {
+        padding: 18px;
+    }
+
+    .header {
+        padding: 15px 18px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .analytics {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero h2 {
+        font-size: 25px;
+    }
+}
+
+@media(max-width: 450px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .two {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">
+        <div class="logo-icon">PG</div>
+        <div>
+            <h1>PayGuard AI</h1>
+            <p>AI-Powered Payment Risk Intelligence</p>
+        </div>
+    </div>
+
+    <div class="status">
+        <span class="status-dot"></span>
+        API Connected
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>Fraud Detection Command Center</h2>
+        <p>Analyze payment transactions and identify suspicious activity using AI-powered risk scoring.</p>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-title">Transactions Analyzed</div>
+            <div class="stat-value" id="totalTransactions">0</div>
+            <div class="stat-small">This session</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">High Risk Detected</div>
+            <div class="stat-value" id="highRisk">0</div>
+            <div class="stat-small">Requires attention</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Medium Risk</div>
+            <div class="stat-value" id="mediumRisk">0</div>
+            <div class="stat-small">Monitor transactions</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Low Risk</div>
+            <div class="stat-value" id="lowRisk">0</div>
+            <div class="stat-small">Normal activity</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Average Risk</div>
+            <div class="stat-value" id="avgRisk">0</div>
+            <div class="stat-small">Overall session score</div>
+        </div>
+
+    </section>
+
+    <!-- HIGH RISK ALERT -->
+    <div class="alert" id="highRiskAlert">
+        <h3>HIGH-RISK TRANSACTION DETECTED</h3>
+        <p id="alertText">
+            Suspicious transaction activity requires immediate review.
+        </p>
+    </div>
+
+    <!-- INPUT + RESULT -->
+    <section class="grid">
+
+        <!-- FORM -->
+        <div class="card">
+
+            <div class="card-title">Analyze Transaction</div>
+            <div class="card-subtitle">
+                Enter payment details for real-time AI risk analysis.
+            </div>
+
+            <form id="transactionForm">
+
+                <label>Transaction ID</label>
+                <input id="transaction_id" value="TXN1001" required>
+
+                <label>User ID</label>
+                <input id="user_id" value="USER001" required>
+
+                <label>Amount (INR)</label>
+                <input id="amount" type="number" value="2500" min="1" required>
+
+                <div class="two">
+
+                    <div>
+                        <label>Payment Method</label>
+                        <select id="payment_method">
+                            <option>UPI</option>
+                            <option>Credit Card</option>
+                            <option>Debit Card</option>
+                            <option>Net Banking</option>
+                            <option>Wallet</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Location</label>
+                        <input id="location" value="Bengaluru">
+                    </div>
+
+                </div>
+
+                <div class="two">
+
+                    <div>
+                        <label>Transactions / 10 min</label>
+                        <input id="transactions_last_10_min" type="number" value="2" min="0">
+                    </div>
+
+                    <div>
+                        <label>Merchant Category</label>
+                        <select id="merchant_category">
+                            <option>Shopping</option>
+                            <option>Electronics</option>
+                            <option>Travel</option>
+                            <option>Food</option>
+                            <option>Entertainment</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="two">
+
+                    <div>
+                        <label>New Device</label>
+                        <select id="is_new_device">
+                            <option value="false">No</option>
+                            <option value="true">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>International</label>
+                        <select id="is_international">
+                            <option value="false">No</option>
+                            <option value="true">Yes</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <label>Device ID</label>
+                <input id="device_id" value="DEVICE001">
+
+                <label>IP Address</label>
+                <input id="ip_address" value="192.168.1.10">
+
+                <button type="submit">Analyze Transaction</button>
+
+                <button type="button" class="secondary" id="clearButton">
+                    Clear Session Data
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- RESULT -->
+        <div class="card">
+
+            <div class="result-top">
+                <div>
+                    <div class="card-title">AI Risk Analysis</div>
+                    <div class="card-subtitle" id="resultMessage">
+                        Waiting for transaction...
+                    </div>
+                </div>
+
+                <div class="risk-badge low" id="riskBadge">
+                    LOW
+                </div>
+            </div>
+
+            <div class="score-area">
+
+                <div class="score-circle" id="scoreCircle">
+
+                    <div class="score-number" id="scoreNumber">
+                        0
+                    </div>
+
+                    <div class="score-label">
+                        RISK SCORE
+                    </div>
+
+                </div>
+
+                <div class="probability">
+                    Fraud Probability:
+                    <strong id="fraudProbability">0%</strong>
+                </div>
+
+            </div>
+
+            <div class="explanation">
+
+                <h4>AI Explanation</h4>
+
+                <div id="reasons">
+                    <div class="reason">
+                        No transaction analyzed yet.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="analytics">
+
+        <!-- RISK DISTRIBUTION -->
+        <div class="card">
+
+            <div class="card-title">Risk Distribution</div>
+
+            <div class="card-subtitle">
+                Distribution of analyzed transactions by risk level.
+            </div>
+
+            <div class="bar-row">
+
+                <div class="bar-info">
+                    <span>LOW RISK</span>
+                    <strong id="lowCount">0</strong>
+                </div>
+
+                <div class="bar-bg">
+                    <div class="bar bar-low" id="lowBar" style="width:0%"></div>
+                </div>
+
+            </div>
+
+            <div class="bar-row">
+
+                <div class="bar-info">
+                    <span>MEDIUM RISK</span>
+                    <strong id="mediumCount">0</strong>
+                </div>
+
+                <div class="bar-bg">
+                    <div class="bar bar-medium" id="mediumBar" style="width:0%"></div>
+                </div>
+
+            </div>
+
+            <div class="bar-row">
+
+                <div class="bar-info">
+                    <span>HIGH RISK</span>
+                    <strong id="highCount">0</strong>
+                </div>
+
+                <div class="bar-bg">
+                    <div class="bar bar-high" id="highBar" style="width:0%"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FRAUD SUMMARY -->
+        <div class="card">
+
+            <div class="card-title">Fraud Detection Summary</div>
+
+            <div class="card-subtitle">
+                Current session intelligence overview.
+            </div>
+
+            <div class="summary-grid">
+
+                <div class="summary-box">
+                    <strong id="summaryTotal">0</strong>
+                    <span>Total Transactions</span>
+                </div>
+
+                <div class="summary-box">
+                    <strong id="summaryHigh">0</strong>
+                    <span>High Risk Flagged</span>
+                </div>
+
+                <div class="summary-box">
+                    <strong id="summaryLow">0%</strong>
+                    <span>Low Risk Rate</span>
+                </div>
+
+                <div class="summary-box">
+                    <strong id="summaryHighRate">0%</strong>
+                    <span>High Risk Rate</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- TRANSACTION HISTORY -->
+    <section class="card history-card">
+
+        <div class="card-title">Transaction History</div>
+
+        <div class="card-subtitle">
+            Recently analyzed transactions in this session.
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Transaction</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Risk</th>
+                        <th>Score</th>
+                        <th>Reason</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody">
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No transactions analyzed yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        PayGuard AI | AI-Powered Payment Risk & Fraud Detection Platform
+    </div>
+
+</main>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000/transactions";
+
+let transactions = [];
+
+
+/* ELEMENTS */
+
+const form = document.getElementById("transactionForm");
+
+const totalTransactions =
+    document.getElementById("totalTransactions");
+
+const highRisk =
+    document.getElementById("highRisk");
+
+const mediumRisk =
+    document.getElementById("mediumRisk");
+
+const lowRisk =
+    document.getElementById("lowRisk");
+
+const avgRisk =
+    document.getElementById("avgRisk");
+
+const riskBadge =
+    document.getElementById("riskBadge");
+
+const scoreNumber =
+    document.getElementById("scoreNumber");
+
+const fraudProbability =
+    document.getElementById("fraudProbability");
+
+const reasons =
+    document.getElementById("reasons");
+
+const scoreCircle =
+    document.getElementById("scoreCircle");
+
+const resultMessage =
+    document.getElementById("resultMessage");
+
+const historyBody =
+    document.getElementById("historyBody");
+
+const highRiskAlert =
+    document.getElementById("highRiskAlert");
+
+const alertText =
+    document.getElementById("alertText");
+
+
+/* FORM SUBMIT */
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const data = {
+
+        transaction_id:
+            document.getElementById("transaction_id").value,
+
+        user_id:
+            document.getElementById("user_id").value,
+
+        amount:
+            Number(document.getElementById("amount").value),
+
+        currency: "INR",
+
+        payment_method:
+            document.getElementById("payment_method").value,
+
+        location:
+            document.getElementById("location").value,
+
+        device_id:
+            document.getElementById("device_id").value,
+
+        ip_address:
+            document.getElementById("ip_address").value,
+
+        transactions_last_10_min:
+            Number(
+                document.getElementById(
+                    "transactions_last_10_min"
+                ).value
+            ),
+
+        is_new_device:
+            document.getElementById("is_new_device").value === "true",
+
+        is_international:
+            document.getElementById("is_international").value === "true",
+
+        merchant_category:
+            document.getElementById("merchant_category").value,
+
+        timestamp:
+            new Date().toISOString()
+    };
+
+
+    try {
+
+        resultMessage.textContent =
+            "Analyzing transaction with AI...";
+
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(data)
+
+        });
+
+
+        const raw = await response.text();
+
+        let result;
+
+        try {
+            result = JSON.parse(raw);
+        } catch {
+            throw new Error(raw || "Invalid server response");
+        }
+
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Transaction analysis failed"
+            );
+        }
+
+
+        showResult(result, data);
+
+    }
+
+    catch(error) {
+
+        resultMessage.textContent =
+            "Connection failed";
+
+        reasons.innerHTML =
+            `<div class="reason">
+                ${error.message}
+            </div>`;
+
+        console.error(error);
+
+    }
+
+});
+
+
+/* SHOW RESULT */
+
+function showResult(result, data) {
+
+    const level =
+        String(result.risk_level || "LOW").toUpperCase();
+
+    const score =
+        Number(result.risk_score || 0);
+
+    const probability =
+        Number(result.fraud_probability || 0);
+
+
+    resultMessage.textContent =
+        result.message || "Transaction analyzed successfully";
+
+
+    scoreNumber.textContent =
+        Math.round(score);
+
+
+    fraudProbability.textContent =
+        (probability * 100).toFixed(2) + "%";
+
+
+    riskBadge.textContent =
+        level;
+
+
+    riskBadge.className =
+        "risk-badge " + level.toLowerCase();
+
+
+    /* SCORE CIRCLE */
+
+    const degree =
+        Math.min(score, 100) * 3.6;
+
+    scoreCircle.style.background =
+        `conic-gradient(#111827 ${degree}deg, #edf0f4 ${degree}deg)`;
+
+
+    /* AI REASONS */
+
+    reasons.innerHTML = "";
+
+    const reasonList =
+        result.reasons && result.reasons.length
+            ? result.reasons
+            : ["No major risk indicators detected"];
+
+
+    reasonList.forEach(reason => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "reason";
+
+        div.textContent =
+            reason;
+
+        reasons.appendChild(div);
+
+    });
+
+
+    /* SAVE HISTORY */
+
+    transactions.unshift({
+
+        id: result.transaction_id || data.transaction_id,
+
+        amount: data.amount,
+
+        method: data.payment_method,
+
+        level: level,
+
+        score: score,
+
+        reason: reasonList[0],
+
+        time: new Date().toLocaleTimeString()
+
+    });
+
+
+    if (transactions.length > 10) {
+        transactions.pop();
+    }
+
+
+    /* HIGH RISK ALERT */
+
+    if (level === "HIGH") {
+
+        highRiskAlert.classList.add("show");
+
+        alertText.textContent =
+            `Transaction ${result.transaction_id} has been flagged as HIGH risk with a risk score of ${score}/100. ${reasonList.join(". ")}.`;
+
+    } else {
+
+        highRiskAlert.classList.remove("show");
+
+    }
+
+
+    updateDashboard();
+
+}
+
+
+/* UPDATE DASHBOARD */
+
+function updateDashboard() {
+
+    const total =
+        transactions.length;
+
+
+    const high =
+        transactions.filter(
+            x => x.level === "HIGH"
+        ).length;
+
+
+    const medium =
+        transactions.filter(
+            x => x.level === "MEDIUM"
+        ).length;
+
+
+    const low =
+        transactions.filter(
+            x => x.level === "LOW"
+        ).length;
+
+
+    const average =
+        total
+            ? transactions.reduce(
+                (sum, x) => sum + x.score,
+                0
+            ) / total
+            : 0;
+
+
+    totalTransactions.textContent =
+        total;
+
+    highRisk.textContent =
+        high;
+
+    mediumRisk.textContent =
+        medium;
+
+    lowRisk.textContent =
+        low;
+
+    avgRisk.textContent =
+        Math.round(average);
+
+
+    /* RISK DISTRIBUTION */
+
+    document.getElementById("lowCount").textContent =
+        low;
+
+    document.getElementById("mediumCount").textContent =
+        medium;
+
+    document.getElementById("highCount").textContent =
+        high;
+
+
+    const lowPercent =
+        total ? (low / total) * 100 : 0;
+
+    const mediumPercent =
+        total ? (medium / total) * 100 : 0;
+
+    const highPercent =
+        total ? (high / total) * 100 : 0;
+
+
+    document.getElementById("lowBar").style.width =
+        lowPercent + "%";
+
+    document.getElementById("mediumBar").style.width =
+        mediumPercent + "%";
+
+    document.getElementById("highBar").style.width =
+        highPercent + "%";
+
+
+    /* SUMMARY */
+
+    document.getElementById("summaryTotal").textContent =
+        total;
+
+    document.getElementById("summaryHigh").textContent =
+        high;
+
+    document.getElementById("summaryLow").textContent =
+        Math.round(lowPercent) + "%";
+
+    document.getElementById("summaryHighRate").textContent =
+        Math.round(highPercent) + "%";
+
+
+    renderHistory();
+
+}
+
+
+/* HISTORY TABLE */
+
+function renderHistory() {
+
+    if (transactions.length === 0) {
+
+        historyBody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    No transactions analyzed yet.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+
+    historyBody.innerHTML = "";
+
+
+    transactions.forEach(tx => {
+
+        const row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+
+            <td>
+                <strong>${escapeHTML(tx.id)}</strong>
+            </td>
+
+            <td>
+                INR ${Number(tx.amount).toLocaleString("en-IN")}
+            </td>
+
+            <td>
+                ${escapeHTML(tx.method)}
+            </td>
+
+            <td>
+                <span class="risk-badge ${tx.level.toLowerCase()}">
+                    ${tx.level}
+                </span>
+            </td>
+
+            <td>
+                <strong>${Math.round(tx.score)}/100</strong>
+            </td>
+
+            <td>
+                ${escapeHTML(tx.reason)}
+            </td>
+
+            <td>
+                ${escapeHTML(tx.time)}
+            </td>
+
+        `;
+
+
+        historyBody.appendChild(row);
+
+    });
+
+}
+
+
+/* SECURITY */
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+
+/* CLEAR SESSION */
+
+document.getElementById("clearButton")
+.addEventListener("click", function() {
+
+    transactions = [];
+
+    highRiskAlert.classList.remove("show");
+
+    scoreNumber.textContent = "0";
+
+    fraudProbability.textContent = "0%";
+
+    riskBadge.textContent = "LOW";
+
+    riskBadge.className = "risk-badge low";
+
+    resultMessage.textContent =
+        "Waiting for transaction...";
+
+    reasons.innerHTML = `
+        <div class="reason">
+            No transaction analyzed yet.
+        </div>
+    `;
+
+    scoreCircle.style.background =
+        "conic-gradient(#111827 0deg, #edf0f4 0deg)";
+
+    updateDashboard();
+
+});
+
+
+/* INITIAL DASHBOARD */
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
