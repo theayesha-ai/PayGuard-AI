@@ -1,0 +1,55 @@
+import { api } from "../api.js";
+import { esc, icon, toast, $, $$ } from "../ui.js";
+
+const CHECKS = [
+  ["Turn on UPI / banking app lock (PIN or fingerprint)", "Stops anyone who borrows or steals your phone."],
+  ["Enable SMS / push alerts for every transaction", "You learn about fraud within seconds, not days."],
+  ["Set daily limits on UPI and cards", "Caps the damage if credentials leak."],
+  ["Never share OTP, PIN, CVV or card number", "Banks and PayGuard AI will never ask for them."],
+  ["Install apps only from official app stores", "Fake apps and remote-access tools are common attack paths."],
+  ["Use a unique, strong password for email and banking", "Your email controls every password reset."],
+  ["Turn on two-factor authentication where available", "A stolen password alone is no longer enough."],
+  ["Save your bank's official helpline number", "Do not trust numbers from search results or SMS."],
+];
+const KEY = "pg_checklist", PROTECT = "pg_protection_enabled";
+const read = (key, fallback) => { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } };
+
+export function render(root, { go }) {
+  const done = new Set(read(KEY, []));
+  let enabled = read(PROTECT, true) !== false;
+  root.innerHTML = `
+    <div class="page-heading safety-heading"><div><span class="eyebrow">PAYGUARD PERSONAL SAFETY</span><h1>Protection centre</h1><p class="muted">Six practical tools to spot scams, respond quickly and protect your money.</p></div><div class="safety-status" id="safety-status"><span class="status-pulse"></span><span id="safety-status-text">Protection ${enabled ? "is on" : "is paused"}</span></div></div>
+    <section class="safety-hero"><div class="safety-hero-copy"><span class="safety-kicker">YOUR DIGITAL SAFETY, IN ONE PLACE</span><h2>Pause. Check. Protect.</h2><p>Scammers create urgency. Take a moment to verify before you tap, share a code or send money.</p><button class="safety-primary" id="hero-scan">Check a suspicious message ${icon("arrow")}</button></div><div class="safety-shield">${icon("shieldCheck")}</div></section>
+    <div class="safety-feature-grid">
+      <button class="safety-feature" data-action="scan"><span class="feature-icon blue">${icon("message")}</span><span class="feature-tag">MESSAGE CHECK</span><b>Stop scam SMS before you tap</b><small>Scan suspicious links, payment requests and urgent messages.</small><span class="feature-link">Check a message ${icon("arrow")}</span></button>
+      <button class="safety-feature" data-action="lost"><span class="feature-icon coral">${icon("alert")}</span><span class="feature-tag">URGENT RESPONSE</span><b>Lost money? Act right now</b><small>Find the official reporting steps and emergency helpline.</small><span class="feature-link">See what to do ${icon("arrow")}</span></button>
+      <button class="safety-feature" data-action="toggle"><span class="feature-icon green">${icon("shield")}</span><span class="feature-tag">QUICK PROTECTION</span><b>Turn on protection in one tap</b><small>Enable your PayGuard safety checklist and reminders.</small><span class="feature-link" id="feature-toggle-label">${enabled ? "Protection is on" : "Turn protection on"} ${icon("arrow")}</span></button>
+      <button class="safety-feature" data-action="scan"><span class="feature-icon violet">${icon("search")}</span><span class="feature-tag">NOT SURE ABOUT A TEXT?</span><b>Check it before you reply</b><small>Paste the message and review the risk signals detected.</small><span class="feature-link">Analyse text ${icon("arrow")}</span></button>
+      <button class="safety-feature" data-action="sender"><span class="feature-icon amber">${icon("user")}</span><span class="feature-tag">SENDER CHECK</span><b>Know who really sent that SMS</b><small>Review sender details and learn the limits of SMS identity.</small><span class="feature-link">Check sender clues ${icon("arrow")}</span></button>
+      <button class="safety-feature" data-action="help"><span class="feature-icon teal">${icon("phone")}</span><span class="feature-tag">HUMAN SUPPORT</span><b>Get help from expert channels</b><small>Find bank support and official cybercrime reporting routes.</small><span class="feature-link">Open support centre ${icon("arrow")}</span></button>
+    </div>
+    <div class="safety-lower-grid">
+      <section class="card safety-panel" id="message-check"><div class="card-head"><span class="ico">${icon("message")}</span><div><h2>Check a suspicious message</h2><p class="muted">SMS, WhatsApp or email · Keep OTPs and account numbers out.</p></div></div>
+        <div class="field"><label for="msg">Paste message text</label><textarea id="msg" rows="5" maxlength="2000" placeholder="Example: Your bank account will be blocked today. Click this link and share your OTP..."></textarea></div>
+        <div class="safety-form-foot"><small class="muted">Up to 2,000 characters</small><button class="btn" id="scan">${icon("search")} Analyse message</button></div><div id="scan-out" aria-live="polite"></div></section>
+      <section class="card safety-panel" id="sender-check"><div class="card-head"><span class="ico">${icon("user")}</span><div><h2>Check sender clues</h2><p class="muted">A quick educational check—not proof of identity.</p></div></div>
+        <div class="field"><label for="sender">Sender ID or phone number</label><input id="sender" maxlength="80" placeholder="e.g. VM-BANKAL or +91 98xxxxxx10"></div><button class="btn ghost" id="sender-check-btn" style="margin-top:12px">Review sender</button><div id="sender-out" aria-live="polite"></div>
+        <div class="callout" style="margin-top:14px">Sender names and phone numbers can be spoofed. Never trust a message based on its displayed sender alone; verify through your bank's official app or website.</div></section>
+    </div>
+    <section class="card safety-emergency" id="urgent-help"><div class="emergency-head"><span class="feature-icon coral">${icon("alert")}</span><div><span class="feature-tag">IF YOU HAVE BEEN SCAMMED</span><h2>Lost money? Take these steps immediately.</h2><p class="muted">Act quickly. Contact official channels and preserve evidence.</p></div></div>
+      <div class="emergency-steps"><div><b>01</b><span><strong>Call 1930</strong><small>India's national cyber-fraud helpline. Report the incident as soon as possible.</small></span><a href="tel:1930">Call 1930 ↗</a></div><div><b>02</b><span><strong>Submit an online report</strong><small>Use the National Cyber Crime Reporting Portal and save your acknowledgement number.</small></span><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Open portal ↗</a></div><div><b>03</b><span><strong>Contact your bank</strong><small>Use the number printed on your card or inside the official bank app. Ask to secure affected accounts.</small></span><button class="text-action" id="open-bank-support">Find bank support ↗</button></div><div><b>04</b><span><strong>Keep your evidence</strong><small>Save transaction IDs, dates, screenshots and complaint reference numbers.</small></span></div></div>
+      <p class="safety-disclaimer">PayGuard AI is a project prototype. It cannot freeze funds, contact your bank, verify an SMS sender or submit a police complaint on your behalf.</p></section>
+    <section class="card safety-checklist" id="safety-checklist"><div class="card-head"><span class="ico">${icon("shieldCheck")}</span><div><h2>Your protection checklist</h2><p class="muted">Build safer habits and track your progress.</p></div><div class="check-progress" id="check-progress">0 / 8</div></div><div class="check-progress-track"><span id="check-progress-bar"></span></div><div class="checklist">${CHECKS.map(([t,d],i)=>`<label><input type="checkbox" data-i="${i}" ${done.has(i)?"checked":""}><span><b>${esc(t)}</b><br><small class="muted">${esc(d)}</small></span></label>`).join("")}</div></section>`;
+
+  const status = () => { $("#safety-status-text",root).textContent = `Protection ${enabled ? "is on" : "is paused"}`; $("#safety-status",root).classList.toggle("paused",!enabled); $("#feature-toggle-label",root).innerHTML = `${enabled ? "Protection is on" : "Turn protection on"} ${icon("arrow")}`; };
+  const toggle = () => { enabled = !enabled; localStorage.setItem(PROTECT,JSON.stringify(enabled)); status(); toast(enabled ? "PayGuard protection is on" : "PayGuard protection is paused"); };
+  status();
+  const scanFocus = () => { $("#message-check",root).scrollIntoView({behavior:"smooth",block:"start"}); $("#msg",root).focus({preventScroll:true}); };
+  $("#hero-scan",root).onclick = scanFocus;
+  $$(".safety-feature",root).forEach(btn=>btn.onclick=()=>{ const a=btn.dataset.action; if(a==="scan") scanFocus(); if(a==="lost") $("#urgent-help",root).scrollIntoView({behavior:"smooth"}); if(a==="toggle") toggle(); if(a==="sender") { $("#sender-check",root).scrollIntoView({behavior:"smooth"}); $("#sender",root).focus({preventScroll:true}); } if(a==="help") go("support"); });
+  $("#open-bank-support",root).onclick=()=>go("support");
+  function paintProgress(){ const n=done.size; $("#check-progress",root).textContent=`${n} / ${CHECKS.length}`; $("#check-progress-bar",root).style.width=`${n/CHECKS.length*100}%`; }
+  $$(".checklist input",root).forEach(c=>c.onchange=()=>{ c.checked?done.add(+c.dataset.i):done.delete(+c.dataset.i); localStorage.setItem(KEY,JSON.stringify([...done])); paintProgress(); }); paintProgress();
+  $("#scan",root).onclick=async e=>{ const text=$("#msg",root).value.trim(); if(text.length<3)return toast("Paste a message first.",true); const btn=e.currentTarget; btn.disabled=true; btn.textContent="Analysing…"; try{ const r=await api.scanMessage(text); const kind=r.score>=60?"high":r.score>=25?"medium":"low"; $("#scan-out",root).innerHTML=`<div class="verdict" style="justify-content:flex-start;margin-top:16px"><span class="tag ${kind}" style="font-size:14px;padding:5px 14px">${esc(r.verdict)}</span><b>${r.score}/100 risk score</b></div>${r.signals?.length?`<ul class="reasons">${r.signals.map(s=>`<li><span><b>${esc(s.signal)}</b><br><small class="muted">${esc(s.advice)}</small></span></li>`).join("")}</ul>`:""}<div class="callout">${esc(r.tip)}</div>`; }catch(ex){toast(ex.message,true);}finally{btn.disabled=false;btn.innerHTML=`${icon("search")} Analyse message`;} };
+  $("#sender-check-btn",root).onclick=()=>{ const value=$("#sender",root).value.trim(); if(!value)return toast("Enter the displayed sender ID or number.",true); const suspicious=/https?:|www\.|bit\.ly|tinyurl|\d{8,}/i.test(value); $("#sender-out",root).innerHTML=`<div class="callout" style="margin-top:14px"><b>${suspicious?"Review this sender carefully":"Sender details entered"}</b><p>${suspicious?"This value contains a link or a long numeric sequence. That alone does not prove fraud, but do not reply or open links until independently verified.":"The format alone cannot establish whether this sender is genuine. Check through the official bank app or website."}</p></div>`; };
+}

@@ -1,6 +1,15 @@
-﻿.venv/
+.venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .env
-*.env
-.vscode/
+.env.*
+.DS_Store
+
+# local database and secrets (created on first run)
+data/*
+!data/.gitkeep
+
+data - Copy/
+docs - Copy/
