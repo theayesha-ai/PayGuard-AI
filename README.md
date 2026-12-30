@@ -1,5 +1,7 @@
 # PayGuard AI
 
+**Live demo:** https://payguard-ai-pd6c.onrender.com/ (free hosting, so the first load may take about a minute)
+
 **A payment-risk monitoring and user-protection prototype.** PayGuard AI combines a machine-learning model with a transparent rule engine to estimate transaction risk, explain the signals behind a result, and help users review suspicious activity.
 
 ![PayGuard AI dashboard](docs/screenshots/01-dashboard.png)
